@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RiskGuard Academy — Instruire PSI & SSM | Republica Moldova</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: { 900: '#0B1E3B', 800: '#102A43', 700: '#1D3E63' },
+            accent: { 500: '#F97316', 600: '#EA580C' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-navy-900 min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-navy-900 text-white sticky top-0 z-40 shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <button type="button" onclick="navigate('home')" class="flex items-center gap-3 text-left">
+        <div class="w-10 h-10 rounded-xl bg-accent-500 flex items-center justify-center font-black text-lg shadow">RG</div>
+        <div>
+          <div class="font-bold text-lg leading-tight">RiskGuard <span class="text-accent-500">Academy</span></div>
+          <div class="text-[11px] text-slate-300">RiskGuard Solutions SRL • 079 312 112</div>
+        </div>
+      </button>
+
+      <nav class="hidden md:flex items-center gap-5 text-sm font-medium">
+        <button type="button" onclick="navigate('home')" class="hover:text-accent-500 transition">Acasă</button>
+        <button type="button" onclick="navigate('psi')" class="hover:text-accent-500 transition">Academia PSI</button>
+        <button type="button" onclick="navigate('ssm')" class="hover:text-accent-500 transition">Academia SSM</button>
+        <button type="button" onclick="navigate('plans')" class="hover:text-accent-500 transition">Abonamente</button>
+        <button type="button" onclick="navigate('verify')" class="hover:text-accent-500 transition">Verifică Certificat</button>
+        <button type="button" onclick="navigate('request')" class="hover:text-accent-500 transition">Solicită Acces</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button type="button" id="authBtn" onclick="navigate('login')" class="bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+          Autentificare
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="app" class="flex-1 max-w-7xl w-full mx-auto px-4 py-8"></main>
+
+  <!-- FOOTER -->
+  <footer class="bg-navy-900 text-slate-300 py-8 mt-12 no-print">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-4 text-sm">
+      <div>
+        <strong class="text-white">RiskGuard Solutions SRL</strong> — Platformă online de instruire PSI & SSM (Republica Moldova)
+      </div>
+      <div class="flex gap-6">
+        <span>Tel: <strong class="text-white">079 312 112</strong></span>
+        <span>E-mail: <strong class="text-white">rottudor@gmail.com</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL LECȚIE / TEST / CERTIFICAT -->
+  <div id="modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl p-6 relative">
+      <button type="button" onclick="closeModal()" class="absolute top-4 right-4 text-slate-400 hover:text-navy-900 text-2xl font-bold leading-none">&times;</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <script>
+    var STORAGE_KEY = 'riskguard_academy_clean_v4';
+    var DEFAULT_ADMIN_PASS = 'RiskGuard2026!';
+
+    var PSI_MODULES = [
+      {
+        code: 'PSI-01',
+        title: 'Noțiuni generale privind apărarea împotriva incendiilor',
+        law: 'Legea nr. 267/1994',
+        date: '2026-12-28',
+        objectives: 'Înțelegerea principiilor de bază ale apărării împotriva incendiilor, a fenomenului arderii (triunghiul și tetraedrul arderii) și a rolului fiecărui angajat în prevenire.',
+        theory: 'Apărarea împotriva incendiilor reprezintă ansamblul măsurilor organizatorice, tehnice și de instruire menite să prevină izbucnirea incendiilor, să protejeze viața oamenilor și să limiteze pagubele materiale. Arderea este o reacție chimică exotermă de oxidare care are nevoie simultan de trei elemente (triunghiul arderii): material combustibil, oxigen (aer) și o sursă de aprindere (căldură/scânteie). Îndepărtarea oricăruia dintre aceste elemente oprește arderea. Propagarea incendiului se produce prin conducție (prin materiale solide), convecție (prin aer și gaze fierbinți care se ridică) și radiație termică.',
+        employer: 'Să asigure cadrul organizatoric, dotarea cu mijloace de primă intervenție (stingătoare, hidranți), semnalizarea de securitate, iluminatul de evacuare și instruirea periodică a personalului.',
+        employee: 'Să respecte regimul de fumat, să nu improvizeze instalații electrice, să mențină libere căile de evacuare și să raporteze imediat orice pericol de incendiu sau defecțiune.',
+        practice: 'Într-un depozit de mărfuri, cutiile de carton nu trebuie depozitate niciodată lângă tablourile electrice, calorifere sau corpurile de iluminat (se păstrează distanța de siguranță).',
+        mistakes: 'Blocarea hidranților cu paleți, lăsarea echipamentelor electrice nesupravegheate în priză peste noapte, ignorarea mirosului de cablu încins.'
+      },
+      {
+        code: 'PSI-02',
+        title: 'Cadrul normativ al Republicii Moldova',
+        law: 'Legea nr. 267/1994, Legea nr. 271/1994',
+        date: '2026-12-28',
+        objectives: 'Cunoașterea actelor normative de bază care reglementează apărarea împotriva incendiilor, protecția civilă și răspunderea contravențională în Republica Moldova.',
+        theory: 'În Republica Moldova, apărarea împotriva incendiilor este reglementată de Legea nr. 267/1994, iar protecția civilă de Legea nr. 271/1994. Normele tehnice și regulile generale de apărare împotriva incendiilor stabilesc obligațiile concrete pentru spații comerciale, depozite, birouri, producție și HoReCa. Nerespectarea acestora atrage sancțiuni contravenționale, suspendarea activității și, în cazuri grave, răspundere penală.',
+        employer: 'Să dețină actele normative și instrucțiunile interne actualizate, să desemneze persoane responsabile de PSI și să emită ordine interne privind regimul de fumat și lucrările cu foc deschis.',
+        employee: 'Să cunoască și să respecte regulile stabilite prin instrucțiunile de apărare împotriva incendiilor la locul de muncă și să participe la exercițiile de evacuare.',
+        practice: 'Afișarea vizibilă a instrucțiunilor PSI, a numerelor de urgență (112) și a planurilor de evacuare pe fiecare etaj al clădirii.',
+        mistakes: 'Lipsa evidenței instruirilor, instrucțiuni neactualizate, necunoașterea procedurii de apelare a serviciului 112.'
+      },
+      {
+        code: 'PSI-03',
+        title: 'Obligațiile angajatorilor și salariaților',
+        law: 'Legea nr. 267/1994',
+        date: '2026-12-28',
+        objectives: 'Delimitarea clară a responsabilităților între conducerea companiei, persoana responsabilă PSI și fiecare angajat.',
+        theory: 'Respectarea normelor PSI este o responsabilitate comună. Angajatorul creează condițiile tehnice și organizatorice sigure, asigură mentenanța sistemelor și finanțează dotarea, iar salariatul are obligația legală să aplice zilnic măsurile de prevenire și să intervină doar în limitele siguranței personale.',
+        employer: 'Să organizeze instruirea la angajare și periodică, să mențină în stare de funcționare instalațiile de stingere și alarmare și să controleze respectarea regulilor.',
+        employee: 'Să participe la instruiri, să păstreze libere căile de evacuare, să nu deterioreze mijloacele PSI și să utilizeze stingătorul corect în caz de necesitate.',
+        practice: 'Verificarea zilnică la începutul turei a accesului liber spre ușa de evacuare și a prezenței stingătoarelor la locul marcat.',
+        mistakes: 'Considerarea faptului că „doar șeful sau responsabilul PSI” răspunde de siguranță.'
+      },
+      {
+        code: 'PSI-04',
+        title: 'Cauzele și factorii de risc ai incendiilor',
+        law: 'Legea nr. 267/1994',
+        date: '2026-12-28',
+        objectives: 'Identificarea celor mai frecvente cauze de incendiu din spațiile comerciale, depozite, birouri și bucătării.',
+        theory: 'Cele mai frecvente cauze de incendiu sunt: scurtcircuitele și suprasolicitarea instalațiilor electrice, contactele imperfecte (care produc supraîncălzire), fumatul în locuri nepermise, lucrările cu foc deschis (sudură, flex) fără permis de lucru, defecțiunile la echipamentele de încălzire și autoaprinderea substanțelor chimice sau cârpelor îmbibate cu ulei/solvenți.',
+        employer: 'Să elimine sursele potențiale de aprindere, să interzică improvizațiile și să efectueze verificări tehnice periodice ale instalațiilor electrice și termice.',
+        employee: 'Să nu utilizeze prelungitoare improvizate, să nu fumeze lângă materiale combustibile și să oprească aparatele electrice la terminarea programului.',
+        practice: 'Evitarea conectării simultane a mai multor radiatoare, fierbătoare sau aparate de mare putere la o singură priză sau prelungitor.',
+        mistakes: 'Aruncarea mucurilor de țigară nestinse în coșul cu hârtii, lăsarea prelungitoarelor încolăcite sub sarcină mare.'
+      },
+      {
+        code: 'PSI-05',
+        title: 'Prevenirea incendiilor la locul de muncă',
+        law: 'Legea nr. 267/1994',
+        date: '2026-12-28',
+        objectives: 'Aplicarea măsurilor zilnice de prevenire și gospodărire sigură în spațiul propriu de lucru.',
+        theory: 'Ordinea și curățenia (housekeeping) reduc drastic riscul de incendiu. Materialele inflamabile (lacuri, solvenți, alcool, vopsele) se păstrează în cantități minime, în recipiente etanșe și în dulapuri/spații special amenajate, ventilate și marcate, departe de sursele de căldură sau scântei.',
+        employer: 'Să asigure recipiente metalice cu capac pentru deșeuri combustibile/uleioase și spații separate pentru substanțe inflamabile.',
+        employee: 'Să mențină postul de lucru curat, să evacueze regulat ambalajele din carton/folie și să nu depoziteze obiecte pe tablourile electrice sau calorifere.',
+        practice: 'Evacuarea zilnică a ambalajelor din carton din zonele de acces, din jurul prizelor și din camerele tehnice.',
+        mistakes: 'Depozitarea produselor de curățenie inflamabile lângă centrala termică sau tabloul electric.'
+      },
+      {
+        code: 'PSI-06',
+        title: 'Instalații electrice și prevenirea incendiilor electrice',
+        law: 'Legea nr. 267/1994',
+        date: '2026-12-28',
+        objectives: 'Recunoașterea semnelor de pericol la instalațiile electrice și prevenirea scurtcircuitelor.',
+        theory: 'Mirosul de plastic ars, prizele calde, scânteile, zgomotul de sfârâit în tablou, pâlpâirea neobișnuită a luminilor sau cablurile cu izolația deteriorată sunt semnale imediate de pericol electric. Supraîncălzirea cablurilor poate aprinde izolația și materialele din jur în câteva minute.',
+        employer: 'Să asigure întreținerea, repararea și măsurările periodice ale instalațiilor exclusiv prin electricieni autorizați.',
+        employee: 'Să nu repare singur prize sau cabluri, să nu folosească ștecherul fără carcasă și să deconecteze imediat aparatele defecte.',
+        practice: 'Raportarea imediată a unei prize care face scântei și etichetarea/scoaterea ei din uz până la intervenția electricianului.',
+        mistakes: 'Înlocuirea siguranțelor arse cu sârmă (improvizații), folosirea cablurilor prinse sub uși sau roți de cărucioare.'
+      },
+      {
+        code: 'PSI-07',
+        title: 'Stingătoare și mijloace de primă intervenție',
+        law: 'Legea nr. 267/1994',
+        date: '2026-12-28',
+        objectives: 'Cunoașterea claselor de incendiu (A, B, C, D, F), a tipurilor de stingătoare și a pașilor corecți de utilizare.',
+        theory: 'Clasele de incendiu: A (solide: lemn, hârtie, carton), B (lichide inflamabile: benzină, ulei, vopsea), C (gaze: metan, propan), D (metale), F (uleiuri și grăsimi de gătit). Pentru echipamente electrice sub tensiune NU se folosește apă — se utilizează CO₂ sau pulbere (verificând inscripția de pe etichetă). Regula PASS de utilizare: scoate siguranța, îndreaptă furtunul spre baza flăcării, apasă mânerul și mișcă jetul dintr-o parte în alta.',
+        employer: 'Să doteze spațiile cu stingătoare adecvate riscului, verificate periodic și amplasate în locuri vizibile și accesibile.',
+        employee: 'Să cunoască exact unde este cel mai apropiat stingător de locul său de muncă și pentru ce tip de foc se folosește.',
+        practice: 'Verificarea vizuală periodică a acului manometrului (trebuie să fie în zona verde) și a sigiliului intact.',
+        mistakes: 'Îndreptarea jetului spre vârful flăcării în loc de baza focului, utilizarea apei pe aparate electrice sau ulei încins.'
+      },
+      {
+        code: 'PSI-08',
+        title: 'Sisteme de detectare, alarmare și stingere',
+        law: 'Legea nr. 267/1994',
+        date: '2026-12-28',
+        objectives: 'Înțelegerea rolului senzorilor de fum/temperatură, sirenelor, butoanelor manuale și instalațiilor automate de stingere (sprinklere).',
+        theory: 'Sistemele automate de detectare și semnalizare identifică fumul sau creșterea rapidă a temperaturii încă din faza incipientă a incendiului, declanșând alarma acustică și vizuală pentru evacuarea rapidă. Butoanele manuale de alarmare (cutii roșii) permit oricărui angajat să declanșeze alarma imediat ce observă un incendiu.',
+        employer: 'Să asigure mentenanța tehnică periodică a centralelor de incendiu, testarea sirenelor și menținerea liberă a accesului la butoanele manuale.',
+        employee: 'Să nu acopere senzorii de fum, să nu vopsească capetele de sprinkler și să nu blocheze butoanele roșii de alarmare.',
+        practice: 'La auzul alarmei de incendiu, se începe evacuarea imediată chiar dacă nu se vede fum în zona proprie.',
+        mistakes: 'Acoperirea detectorului de fum cu folie, pungă sau bandă adezivă în timpul lucrărilor sau al fumatului.'
+      },
+      {
+        code: 'PSI-09',
+        title: 'Căi de evacuare și planuri de evacuare',
+        law: 'Legea nr. 267/1994',
+        date: '2026-12-28',
+        objectives: 'Identificarea corectă a traseelor de evacuare, a ușilor de urgență, iluminatului de siguranță și a punctului de adunare.',
+        theory: 'Căile de evacuare trebuie să fie permanent libere, fără obstacole, iluminate (inclusiv cu iluminat de siguranță pe baterie în caz de pană de curent) și marcate cu indicatoare verzi „IEȘIRE”. Ușile de evacuare trebuie să se deschidă ușor spre exterior, fără cheie, pe toată durata programului de lucru. Lifturile NU se folosesc niciodată în caz de incendiu.',
+        employer: 'Să mențină iluminatul de siguranță și semnalizarea funcționale, să afișeze planuri de evacuare și să organizeze punctul de adunare.',
+        employee: 'Să nu depoziteze cutii, paleți, cărucioare sau obiecte personale pe coridoare, scări sau în dreptul ușilor de evacuare.',
+        practice: 'Parcurgerea mentală a celui mai scurt traseu spre ieșire și identificarea ieșirii alternative în prima zi de muncă.',
+        mistakes: 'Încuierea ușii de evacuare cu lacăt sau bară pe timpul programului, folosirea scării de incendiu ca depozit.'
+      },
+      {
+        code: 'PSI-10',
+        title: 'Acțiunile personalului în caz de incendiu',
+        law: 'Legea nr. 267/1994, Legea nr. 271/1994',
+        date: '2026-12-28',
+        objectives: 'Aplicarea procedurii corecte și rapide în primele minute ale unui incendiu.',
+        theory: 'Pașii obligatorii: 1. Alarmează imediat colegii (strigă „Incendiu!” / apasă butonul roșu). 2. Sună la 112 și comunică clar: adresa exactă, ce arde, dacă există persoane blocate și numele tău. 3. Încearcă stingerea cu stingătorul DOAR dacă focul este mic și ai calea de retragere liberă în spate. 4. Evacuează clădirea calm, pe scări (nu cu liftul). 5. În zonele cu fum, deplasează-te aplecat/cât mai jos (aerul respirabil este lângă podea). 6. Mergi la punctul de adunare pentru prezență.',
+        employer: 'Să organizeze periodic exerciții practice de evacuare și să desemneze persoane care verifică evacuarea completă și fac prezența.',
+        employee: 'Să păstreze calmul, să ajute persoanele din jur și să nu se întoarcă în clădire până la acordul pompierilor.',
+        practice: 'Dacă o ușă închisă este fierbinte la atingere (cu dosul palmei), nu o deschide — caută alt traseu de evacuare.',
+        mistakes: 'Întoarcerea în clădire după bunuri personale sau geantă, deschiderea bruscă a ferestrelor (care aduce oxigen și intensifică focul).'
+      },
+      { code: 'PSI-11', title: 'Apărarea împotriva incendiilor în depozite mari', law: 'Legea nr. 267/1994', date: '2026-12-28', objectives: 'Prevenirea incendiilor în spații logistice și depozite cu rafturi înalte.', theory: 'În depozite, sarcina termică (cantitatea de marfă combustibilă) este foarte mare. Se păstrează distanța minimă liberă sub capetele de sprinkler și față de corpurile de iluminat, iar culoarele pentru stivuitoare și evacuare se mențin permanent libere. Încărcarea bateriilor pentru stivuitoare electrice se face în zone ventilate.', employer: 'Controlul stivuirii, întreținerea instalațiilor de stingere/sprinklere și interzicerea fumatului.', employee: 'Respectarea zonelor marcate, a înălțimii maxime de stivuire și interzicerea fumatului.', practice: 'Verificarea zilnică a accesului liber la hidranții interiori.', mistakes: 'Blocarea hidrantului sau a ușii de evacuare cu paleți de marfă.' },
+      { code: 'PSI-12', title: 'Apărarea împotriva incendiilor în supermarketuri și markete', law: 'Legea nr. 267/1994', date: '2026-12-28', objectives: 'Siguranța clienților și a personalului în spații comerciale aglomerate.', theory: 'Supermarketurile au un număr mare de vizitatori care nu cunosc clădirea. Coridoarele printre rafturi și ieșirile de urgență trebuie să permită evacuarea rapidă. Personalul joacă un rol esențial în îndrumarea calmă a clienților.', employer: 'Asigurarea semnalizării luminoase, a instalațiilor de alarmare și a instruirii personalului.', employee: 'Îndrumarea calmă a clienților spre ieșire în caz de alarmă și păstrarea liberă a căilor de evacuare.', practice: 'Menținerea liberă a ușilor de serviciu și a culoarelor dintre rafturi.', mistakes: 'Așezarea cărucioarelor sau a cutiilor în dreptul ușii de evacuare.' },
+      { code: 'PSI-13', title: 'Apărarea împotriva incendiilor în magazine', law: 'Legea nr. 267/1994', date: '2026-12-28', objectives: 'Prevenirea riscurilor electrice și de depozitare în magazinele de retail.', theory: 'Atenție sporită la camerele mici de depozitare, vitrinele frigorifice, aparatele de cafea și prize. Praful acumulat în spatele motoarelor frigorifice poate duce la supraîncălzire.', employer: 'Dotarea cu stingătoare adecvate și verificarea periodică a instalației electrice.', employee: 'Verificarea și oprirea aparatelor neesențiale la închiderea magazinului.', practice: 'Curățarea periodică a spațiului din spatele vitrinelor frigorifice.', mistakes: 'Suprasolicitarea unui singur prelungitor cu mai multe aparate.' },
+      { code: 'PSI-14', title: 'Apărarea împotriva incendiilor în restaurante și cafenele', law: 'Legea nr. 267/1994', date: '2026-12-28', objectives: 'Prevenirea incendiilor în bucătării profesionale și zone de alimentație publică.', theory: 'Uleiul încins în flăcări (Clasa F) NU se stinge NICIODATĂ cu apă — apa vaporizează instantaneu și aruncă uleiul aprins în aer (explozie de flăcări). Se acoperă imediat cu un capac metalic sau o pătură antifoc și se oprește sursa de căldură (gaz/curent). Hotele și tubulatura acumulază grăsime inflamabilă.', employer: 'Curățarea periodică a hotelor de grăsime și dotarea bucătăriei cu stingătoare clasa F și pături antifoc.', employee: 'Supravegherea continuă a aparatelor de gătit și cunoașterea robinetului de închidere a gazului.', practice: 'Oprirea gazului, friteuzelor și hotei la finalul programului.', mistakes: 'Turnarea apei peste o tigaie cu ulei în flăcări.' },
+      { code: 'PSI-15', title: 'Apărarea împotriva incendiilor în birouri și producție', law: 'Legea nr. 267/1994', date: '2026-12-28', objectives: 'Reguli PSI specifice pentru birouri și ateliere/hale de producție.', theory: 'În birouri, riscurile principale sunt echipamentele IT, sursele UPS, imprimantele și aparatele de bucătărie (fierbătoare, cuptoare cu microunde). În producție se adaugă scânteile mecanice, praful combustibil și substanțele inflamabile.', employer: 'Verificarea periodică a instalațiilor și dotarea cu stingătoare CO₂/pulbere.', employee: 'Decuplarea echipamentelor neesențiale la sfârșit de program și păstrarea liberă a căilor de acces.', practice: 'Folosirea prizelor cu protecție și neacoperirea fantelor de aerisire ale echipamentelor.', mistakes: 'Acoperirea aerisirii la calculatoare/UPS sau lăsarea fierbătorului nesupravegheat.' }
+    ];
+
+    var SSM_MODULES = [
+      { code: 'SSM-01', title: 'Noțiuni generale SSM', law: 'Legea nr. 186/2008', date: '2026-12-28', objectives: 'Înțelegerea scopului securității și sănătății în muncă (SSM) și a conceptelor de accident de muncă și boală profesională.', theory: 'SSM cuprinde toate măsurile juridice, tehnice, organizatorice și medicale destinate prevenirii accidentelor de muncă și bolilor profesionale. Un accident de muncă este o vătămare violentă a organismului sau o intoxicație acută produsă în timpul procesului de muncă.', employer: 'Să asigure securitatea și protecția sănătății lucrătorilor în toate aspectele legate de muncă.', employee: 'Să aibă grijă, potrivit posibilităților sale, de propria securitate și sănătate și de cea a colegilor.', practice: 'Identificarea zilnică a pericolelor înainte de începerea lucrului.', mistakes: 'Ignorarea micilor incidente, alunecări sau „aproape-accidente” (near-miss).' },
+      { code: 'SSM-02', title: 'Cadrul legislativ al Republicii Moldova', law: 'Legea nr. 186/2008, HG nr. 95/2009', date: '2026-12-28', objectives: 'Cunoașterea legilor principale în domeniul SSM din Republica Moldova.', theory: 'Legea nr. 186/2008 stabilește cadrul general al securității și sănătății în muncă, iar HG nr. 95/2009 detaliază normele de aplicare, modul de instruire a lucrătorilor și cercetarea accidentelor de muncă. Inspectoratul de Stat al Muncii supraveghează respectarea acestora.', employer: 'Să organizeze activitatea SSM conform legii și să desemneze lucrători sau servicii externe de protecție și prevenire.', employee: 'Să respecte instrucțiunile primite și să participe la examenele medicale periodice.', practice: 'Semnarea fișei personale de instruire doar după parcurgerea și înțelegerea materialului.', mistakes: 'Lucrul fără instruire prealabilă sau semnarea formală a fișelor.' },
+      { code: 'SSM-03', title: 'Drepturile și obligațiile angajatorului', law: 'Legea nr. 186/2008', date: '2026-12-28', objectives: 'Cunoașterea responsabilităților legale ale angajatorului.', theory: 'Angajatorul are obligația să evalueze riscurile profesionale, să elaboreze planul de protecție și prevenire, să ofere gratuit echipament individual de protecție (EIP), să instruiască lucrătorii în timpul programului și să asigure supravegherea medicală.', employer: 'Să nu pună niciodată profitul sau viteza de execuție înaintea vieții și sănătății angajaților.', employee: 'Să colaboreze cu angajatorul pentru menținerea condițiilor sigure de muncă.', practice: 'Înlocuirea promptă a echipamentelor de protecție uzate sau deteriorate.', mistakes: 'Trimiterea unui angajat nou la muncă periculoasă fără instruire.' },
+      { code: 'SSM-04', title: 'Drepturile și obligațiile lucrătorilor', law: 'Legea nr. 186/2008', date: '2026-12-28', objectives: 'Cunoașterea drepturilor și datoriilor fiecărui angajat.', theory: 'Lucrătorul are dreptul la condiții sigure, la informare, la EIP gratuit și la refuzul muncii în caz de pericol grav și iminent (părăsind locul de muncă fără a fi sancționat). Obligațiile includ purtarea EIP, folosirea corectă a utilajelor și neintervenția neautorizată asupra dispozitivelor de securitate.', employer: 'Să informeze angajații privind riscurile și măsurile de protecție.', employee: 'Să semnaleze imediat orice defecțiune periculoasă sau situație de risc.', practice: 'Informarea șefului direct dacă o mașină nu are protecție și refuzarea operării ei până la remediere.', mistakes: 'Îndepărtarea apărătorilor de la mașini pentru a lucra mai repede.' },
+      { code: 'SSM-05', title: 'Identificarea pericolelor și evaluarea riscurilor', law: 'Legea nr. 186/2008', date: '2026-12-28', objectives: 'Recunoașterea pericolelor înainte de producerea unui accident și diferența dintre pericol și risc.', theory: 'Pericolul este sursa posibilă de vătămare (ex.: podea udă, cablu dezizolat, margine neprotejată), iar riscul este combinația dintre probabilitatea producerii accidentului și gravitatea consecințelor.', employer: 'Să efectueze evaluarea riscurilor pe fiecare post de lucru și să aplice măsuri de eliminare sau reducere.', employee: 'Să semnaleze podelele ude, cablurile întinse pe jos, iluminatul slab sau rafturile instabile.', practice: 'Montarea imediată a semnului „Atenție, podea umedă!” după curățenie sau scurgeri.', mistakes: 'Lăsarea unei scurgeri de ulei sau apă nesemnalizate.' },
+      { code: 'SSM-06', title: 'Instruirea lucrătorilor în domeniul SSM', law: 'HG nr. 95/2009', date: '2026-12-28', objectives: 'Diferența dintre instruirea introductiv-generală, la locul de muncă, periodică și extraordinară.', theory: 'Conform legislației, există: instruire introductiv-generală (la angajare), instruire la locul de muncă (specific postului), instruire periodică (la intervale stabilite) și instruire extraordinară (după accidente, schimbarea utilajelor sau a legii). Instruirea online ajută la asimilarea teoriei, dar nu substituie instruirea practică la locul de muncă impusă de lege.', employer: 'Să asigure și să consemneze toate etapele legale de instruire.', employee: 'Să participe activ și să pună întrebări dacă ceva este neclar.', practice: 'Demonstrarea practică a folosirii echipamentului sau a procedurii de urgență.', mistakes: 'Considerarea că un test online înlocuiește toate fișele legale semnate.' },
+      { code: 'SSM-07', title: 'Echipamente individuale de protecție (EIP)', law: 'Legea nr. 186/2008', date: '2026-12-28', objectives: 'Alegerea, purtarea și întreținerea corectă a EIP.', theory: 'EIP (mănuși, încălțăminte cu bombeu metalic/compozit, vestă reflectorizantă, cască, ochelari, antifoane, mască) se utilizează ca măsură de protecție atunci când riscul nu poate fi eliminat complet prin măsuri colective. EIP se acordă gratuit de către angajator.', employer: 'Să furnizeze EIP certificat, gratuit, conform mărimii și riscului de la post.', employee: 'Să poarte permanent EIP în zonele stabilite, să îl îngrijească și să ceară înlocuirea dacă se deteriorează.', practice: 'Purtarea vestei reflectorizante și a încălțămintei de protecție în zona cu stivuitoare.', mistakes: 'Purtarea încălțămintei deschise (șlapi) sau a adidașilor în depozite.' },
+      { code: 'SSM-08', title: 'Riscuri electrice la locul de muncă', law: 'HG nr. 353/2010', date: '2026-12-28', objectives: 'Prevenirea electrocutării și acordarea corectă a măsurilor de prim ajutor.', theory: 'Curentul electric este invizibil, tăcut și potențial mortal. Nu atingeți niciodată cabluri dezizolate și nu lucrați cu mâinile ude la aparate electrice. În caz de electrocutare, NU atingeți victima cu mâinile goale până nu întrerupeți sursa de curent!', employer: 'Verificarea periodică a prizei de pământ (împământării) și a rezistenței izolației.', employee: 'Raportarea imediată a cablurilor rupte, prizelor sparte sau a carcaselor care „pișcă”.', practice: 'Scoaterea aparatului din priză apucând ferm de ștecher, niciodată trăgând de cablu.', mistakes: 'Reparații electrice făcute de personal neautorizat, folosirea apei lângă aparate sub tensiune.' },
+      { code: 'SSM-09', title: 'Riscuri mecanice', law: 'HG nr. 603/2011', date: '2026-12-28', objectives: 'Evitarea tăieturilor, strivirilor, prinderilor și lovirilor.', theory: 'Echipamentele cu piese în mișcare (benzi, angrenaje, lame, arbori rotativi) pot provoca accidentări grave dacă nu au apărători. Îmbrăcămintea largă, bijuteriile sau părul lung nelegat pot fi prinse de mecanisme.', employer: 'Dotarea utilajelor cu apărători funcționale și butoane de oprire de urgență (ciupercă roșie).', employee: 'Nu introduceți mâinile în zona mobilă a utilajului; opriți și deconectați mașina înainte de curățare sau deblocare.', practice: 'Aplicarea principiului de siguranță: oprire, deconectare de la energie și verificare înainte de intervenție.', mistakes: 'Curățarea unui aparat sau feliator în timp ce funcționează.' },
+      { code: 'SSM-10', title: 'Manipularea manuală a maselor', law: 'Legea nr. 186/2008', date: '2026-12-28', objectives: 'Protejarea coloanei vertebrale și prevenirea afecțiunilor musculo-scheletice.', theory: 'Pentru a ridica corect o greutate: apropiați-vă de obiect, depărtați picioarele pentru stabilitate, îndoiți genunchii, țineți spatele drept, prindeți ferm cu ambele mâini, ridicați folosind mușchii picioarelor și NU răsuciți trunchiul cu greutatea în brațe (rotiți-vă din picioare).', employer: 'Asigurarea mijloacelor mecanice (transpalete, cărucioare, lize) pentru a reduce efortul manual.', employee: 'Cereți ajutorul unui coleg pentru obiecte grele sau voluminoase și faceți pauze scurte.', practice: 'Ridicarea unei cutii din poziția genuflexiuni, lipită cât mai aproape de corp.', mistakes: 'Ridicarea cu spatele aplecat și picioarele drepte.' },
+      { code: 'SSM-11', title: 'Utilizarea echipamentelor de muncă', law: 'HG nr. 603/2011', date: '2026-12-28', objectives: 'Utilizarea sigură a sculelor, scarilor și utilajelor de muncă.', theory: 'Fiecare echipament se folosește exclusiv în scopul pentru care a fost proiectat și conform instrucțiunilor producătorului. Scările portabile se verifică înainte de urcare (trepte intacte, picioare antiderapante).', employer: 'Instruirea angajaților privind instrucțiunile producătorului și întreținerea periodică.', employee: 'Verificarea vizuală a echipamentului înainte de fiecare utilizare și raportarea defectelor.', practice: 'Inspectarea scării înainte de urcare și menținerea a trei puncte de sprijin.', mistakes: 'Urcarea pe scaune rotative, birouri sau cutii de carton în loc de scară omologată.' },
+      { code: 'SSM-12', title: 'SSM în depozite și logistică', law: 'Legea nr. 186/2008', date: '2026-12-28', objectives: 'Prevenirea accidentelor în depozite și zone de încărcare/descărcare.', theory: 'Riscurile majore includ lovirea de către stivuitoare, căderea mărfurilor de la înălțime și alunecările. Căile pietonale trebuie separate de traseele utilajelor, iar marfa trebuie stivuită stabil și în limita sarcinii admise a rafturilor.', employer: 'Marcarea clară a culoarelor, asigurarea oglinzilor panoramice în intersecții și semnalizarea sarcinii maxime.', employee: 'Atenție sporită la colțuri, contact vizual cu operatorul stivuitorului și purtarea EIP.', practice: 'Folosirea căștii și vestei reflectorizante în zonele logistice active.', mistakes: 'Mersul cu privirea în telefon printre rafturi și traversarea pe sub furcile ridicate.' },
+      { code: 'SSM-13', title: 'SSM în supermarketuri și magazine', law: 'Legea nr. 186/2008', date: '2026-12-28', objectives: 'Prevenirea alunecărilor, tăieturilor și accidentelor de manipulare în retail.', theory: 'Cele mai frecvente accidente în retail sunt tăieturile cu cutterul la despachetarea cutiilor, alunecările pe lichide vărsate și durerile de spate de la stivuirea mărfii.', employer: 'Asigurarea covoarelor antiderapante, a cutterelor de siguranță și a mijloacelor de transport marfă.', employee: 'Retragerea lamei cutterului după fiecare tăiere și tăierea departe de corp.', practice: 'Semnalizarea imediată a zonei umede după spălarea pardoselii sau spargerea unei sticle.', mistakes: 'Lăsarea cutterului deschis pe raft sau în buzunar.' },
+      { code: 'SSM-14', title: 'SSM în restaurante, cafenele și bucătării', law: 'Legea nr. 186/2008', date: '2026-12-28', objectives: 'Evitarea arsurilor, tăieturilor și alunecărilor în industria HoReCa.', theory: 'În bucătărie, pericolele principale sunt suprafețele fierbinți, uleiul încins, cuțitele ascuțite și podelele alunecoase. Comunicarea verbală („Fierbinte!”, „În spate!”, „Cuțit!”) previne coliziunile dintre colegi.', employer: 'Asigurarea ventilării, mănușilor termice, iluminatului adecvat și pardoselilor ușor de curățat.', employee: 'Depozitarea corectă a cuțitelor (niciodată aruncate în chiuveta cu spumă!) și purtarea încălțămintei antiderapante.', practice: 'Curățarea imediată a petelor de ulei sau apă de pe podea.', mistakes: 'Încercarea de a prinde cu mâna un cuțit care cade.' },
+      { code: 'SSM-15', title: 'SSM în birouri, instituții și spații de producție', law: 'HG nr. 353/2010', date: '2026-12-28', objectives: 'Ergonomie, sănătate oculară și prevenirea împiedicărilor în birouri și spații administrative.', theory: 'Lucrul prelungit la calculator impune o poziție ergonomică: scaun reglabil cu sprijin lombar, antebrațele paralele cu biroul, tălpile sprijinite pe podea și marginea superioară a monitorului la nivelul ochilor. Se recomandă pauze scurte de 5–10 minute la fiecare oră de lucru la ecran.', employer: 'Asigurarea iluminatului natural/artificial adecvat, aerisirii și mobilierului ergonomic.', employee: 'Organizarea cablurilor pentru a nu vă împiedica și menținerea poziției corecte la birou.', practice: 'Aplicarea regulii pentru ochi și mișcări scurte de relaxare la fiecare oră.', mistakes: 'Cabluri întinse liber pe mijlocul biroului sau lucrul cu spatele cocoșat ore întregi.' }
+    ];
+
+    // Bancă extinsă: 25 de întrebări pentru PSI + 25 de întrebări pentru SSM
+    var PSI_QUIZ_BANK = [
+      { q: 'Care este numărul unic pentru apelarea serviciilor de urgență (pompieri, ambulanță, poliție) în Republica Moldova?', opts: ['112', '900', '911', '105'], a: 0 },
+      { q: 'Ce lege reglementează apărarea împotriva incendiilor în Republica Moldova?', opts: ['Legea nr. 186/2008', 'Legea nr. 267/1994', 'Codul Rutier', 'Legea nr. 10/2009'], a: 1 },
+      { q: 'Care sunt cele trei elemente ale triunghiului arderii?', opts: ['Apă, aer, pământ', 'Combustibil, oxigen, sursă de aprindere', 'Fum, lumină, gaz', 'Căldură, metal, beton'], a: 1 },
+      { q: 'Căile și ușile de evacuare trebuie păstrate:', opts: ['Încuiate cu lacăt pe timpul programului', 'Libere și neblocate permanent', 'Folosite pentru depozitarea cutiilor', 'Iluminate doar manual'], a: 1 },
+      { q: 'Ce NU trebuie să folosești niciodată pentru a stinge uleiul încins în flăcări (Clasa F)?', opts: ['Capac metalic', 'Pătură antifoc', 'Apă', 'Stingător clasa F'], a: 2 },
+      { q: 'Unde se îndreaptă jetul stingătorului în timpul utilizării?', opts: ['Spre vârful flăcării', 'Spre baza focului', 'Spre tavan', 'În spatele flăcării'], a: 1 },
+      { q: 'Cum se verifică rapid vizual dacă un stingător cu manometru este presurizat corespunzător?', opts: ['Acul este în zona verde', 'Acul este pe zero', 'Stingătorul este greu de ridicat', 'Are vopsea nouă'], a: 0 },
+      { q: 'Care echipament NU se folosește pentru evacuarea dintr-o clădire în timpul unui incendiu?', opts: ['Scara de evacuare', 'Liftul (ascensorul)', 'Ieșirea de urgență', 'Coridorul semnalizat'], a: 1 },
+      { q: 'Ce trebuie să faci dacă te afli într-un spațiu plin cu fum?', opts: ['Să mergi drept în picioare', 'Să te deplasezi aplecat, cât mai aproape de podea', 'Să deschizi toate ușile și ferestrele', 'Să te ascunzi în baie'], a: 1 },
+      { q: 'În ce direcție trebuie să se deschidă ușile de evacuare pentru un număr mare de persoane?', opts: ['Spre interior', 'Spre exterior (în sensul evacuării)', 'Nu contează direcția', 'Doar prin glisare manuală'], a: 1 },
+      { q: 'Ce indică o priză caldă, cu miros de plastic ars sau care produce scântei?', opts: ['Funcționare normală', 'Un pericol iminent de incendiu electric', 'Lipsa de internet', 'Consum redus de energie'], a: 1 },
+      { q: 'Ce este interzis să faci când se arde o siguranță electrică?', opts: ['Să chemi electricianul autorizat', 'Să o înlocuiești cu sârmă (improvizație)', 'Să deconectezi aparatele defecte', 'Să anunți responsabilul'], a: 1 },
+      { q: 'La ce se referă „Clasa A” de incendiu?', opts: ['Gaze inflamabile', 'Materiale solide combustibile (lemn, hârtie, carton)', 'Uleiuri de gătit', 'Metale ușoare'], a: 1 },
+      { q: 'Care este primul lucru pe care îl faci când apelezi 112 pentru un incendiu?', opts: ['Închizi după 2 secunde', 'Comunici adresa exactă, ce arde și numele tău', 'Întrebi cât durează să vină echipajul', 'Trimiți mesaj pe rețele sociale'], a: 1 },
+      { q: 'Este permisă acoperirea detectorului de fum cu folie sau bandă adezivă?', opts: ['Da, când se face curățenie permanentă', 'Nu, este strict interzis', 'Doar în depozite', 'Da, dacă deranjează lumina'], a: 1 },
+      { q: 'Ce trebuie să verifici înainte de a deschide o ușă închisă în timpul unui incendiu?', opts: ['Dacă e vopsită proaspăt', 'Dacă este fierbinte (cu dosul palmei)', 'Dacă are cheie în broască', 'Dacă e făcută din lemn'], a: 1 },
+      { q: 'Cum se procedează cu bunurile personale (geanta, actele) în timpul evacuării de urgență?', opts: ['Te întorci după ele chiar dacă e fum', 'Nu te întorci în clădire după bunuri personale', 'Le lași în mijlocul scării', 'Trimiti un coleg după ele'], a: 1 },
+      { q: 'De ce este periculoasă depozitarea cutiilor de carton lipite de tabloul electric?', opts: ['Strică aspectul estetic', 'Se pot aprinde ușor de la o scânteie sau supraîncălzire', 'Ocupă locul imprimantei', 'Blochează semnalul Wi-Fi'], a: 1 },
+      { q: 'Ce lege din Republica Moldova reglementează protecția civilă?', opts: ['Legea nr. 271/1994', 'Legea nr. 186/2008', 'Legea nr. 133/2011', 'Codul Fiscal'], a: 0 },
+      { q: 'Care este scopul principal al punctului de adunare după evacuare?', opts: ['Să se facă poze', 'Să se verifice prezența și siguranța tuturor persoanelor', 'Să se împartă marfa', 'Să se fumeze'], a: 1 },
+      { q: 'Ce substanță de stingere NU se aplică pe echipamente electrice aflate sub tensiune?', opts: ['Dioxid de carbon (CO₂)', 'Apă', 'Pulbere omologată pentru echipamente electrice', 'Niciuna'], a: 1 },
+      { q: 'Cine are obligația de a organiza instruirea periodică PSI la locul de muncă?', opts: ['Fiecare angajat singur acasă', 'Angajatorul', 'Clienții magazinului', 'Serviciul de curierat'], a: 1 },
+      { q: 'Când se încearcă stingerea unui incendiu cu stingătorul de către un angajat?', opts: ['Indiferent cât de mare este focul', 'Doar dacă focul este mic și nu îți pune viața în pericol', 'După ce a cuprins tot tavanul', 'Niciodată, chiar dacă e o flacără mică în coș'], a: 1 },
+      { q: 'De ce se curăță periodic hotele și tubulatura în restaurante și cafenele?', opts: ['Doar pentru aspect', 'Pentru că grăsimea acumulată este extrem de inflamabilă', 'Pentru a reduce factura la apă', 'Pentru zgomot'], a: 1 },
+      { q: 'Ce reprezintă litera „P” din pasul inițial de utilizare a unui stingător?', opts: ['Păstrează siguranța', 'Trage siguranța (Pull the pin)', 'Pune-l pe podea', 'Părăsește clădirea'], a: 1 }
+    ];
+
+    var SSM_QUIZ_BANK = [
+      { q: 'Ce act normativ stabilește cadrul general al securității și sănătății în muncă în Republica Moldova?', opts: ['Legea nr. 186/2008', 'Legea nr. 267/1994', 'Legea nr. 133/2011', 'HG nr. 100/2020'], a: 0 },
+      { q: 'Cine are obligația legală de a asigura gratuit echipamentul individual de protecție (EIP)?', opts: ['Angajatul din salariul propriu', 'Angajatorul', 'Sindicatele', 'Serviciul de pază'], a: 1 },
+      { q: 'Cum se ridică corect o cutie grea de pe podea?', opts: ['Cu spatele aplecat și picioarele drepte', 'Îndoind genunchii și ținând spatele drept', 'Răsucind rapid trunchiul', 'Cu o singură mână'], a: 1 },
+      { q: 'Ce este „pericolul” în domeniul SSM?', opts: ['Rezultatul final al unui control', 'Sursa posibilă de vătămare sau afectare a sănătății', 'O amendă contravențională', 'Uniforma de lucru'], a: 1 },
+      { q: 'Ce trebuie să faci imediat dacă observi o podea udă sau o scurgere de ulei?', opts: ['Să treci mai departe', 'Să semnalizezi zona și să anunți/cureți pericolul', 'Să alergi peste ea', 'Să o ignori până la sfârșitul turei'], a: 1 },
+      { q: 'Are dreptul lucrătorul să refuze munca în caz de pericol grav și iminent?', opts: ['Nu, niciodată', 'Da, conform legii, părăsind zona periculoasă', 'Doar dacă semnează 3 colegi', 'Doar vineri'], a: 1 },
+      { q: 'Ce reprezintă HG nr. 95/2009?', opts: ['Norme privind aplicarea Legii SSM și instruirea lucrătorilor', 'Regulamentul circulației rutiere', 'Codul fiscal', 'Legea turismului'], a: 0 },
+      { q: 'Ce faci ÎNAINTE de a curăța sau debloca un utilaj cu piese în mișcare?', opts: ['Îi mărești viteza', 'Îl oprești și îl deconectezi de la sursa de energie', 'Bagi mâna cu mănușă', 'Stropești cu apă'], a: 1 },
+      { q: 'Cum se scoate corect un ștecher din priză?', opts: ['Trăgând brusc de cablu', 'Apucând ferm de ștecher', 'Cu mâinile ude', 'Lovind priza'], a: 1 },
+      { q: 'Ce faci dacă un coleg s-a electrocutat și este încă în contact cu sursa de curent?', opts: ['Îl tragi imediat cu mâinile goale', 'Întrerupi mai întâi sursa de curent electric', 'Torni apă peste el', 'Îl miști energic'], a: 1 },
+      { q: 'Substituie instruirea online instruirea practică la locul de muncă impusă de lege?', opts: ['Da, total', 'Nu, nu substituie automat instruirea practică la locul de muncă', 'Doar pentru șefi', 'Doar vara'], a: 1 },
+      { q: 'Ce este interzis să faci când folosești un cutter pentru despachetare în magazin?', opts: ['Să retragi lama după tăiere', 'Să lași lama scoasă pe raft sau în buzunar', 'Să tai departe de corp', 'Să porți mănuși'], a: 1 },
+      { q: 'Ce trebuie să folosești pentru a ajunge la un raft înalt dintr-un depozit sau birou?', opts: ['Un scaun rotativ', 'O scară omologată și verificată', 'Două cutii de carton', 'Sertarul deschis'], a: 1 },
+      { q: 'Ce rol are vesta reflectorizantă într-un depozit cu stivuitoare?', opts: ['Ține de cald', 'Crește vizibilitatea lucrătorului și previne lovirea', 'Este doar decorativă', 'Înlocuiește casca'], a: 1 },
+      { q: 'De ce nu se lasă cuțitele murdare aruncate în chiuveta plină cu spumă în bucătărie?', opts: ['Se ruginesc mai repede', 'Risc foarte mare de tăiere gravă pentru cine bagă mâna în apă', 'Schimbă culoarea apei', 'Ocupă spațiu'], a: 1 },
+      { q: 'Ce poziție trebuie să aibă marginea superioară a monitorului la birou (ergonomie)?', opts: ['Mult deasupra capului', 'Aproximativ la nivelul ochilor', 'Pe podea', 'În spatele tastaturii'], a: 1 },
+      { q: 'Când ai voie să îndepărtezi apărătoarea de protecție de la un utilaj mecanic?', opts: ['Când vrei să lucrezi mai repede', 'Niciodată în timpul funcționării', 'Când nu e șeful în sală', 'După-amiaza'], a: 1 },
+      { q: 'Ce se întâmplă dacă îți răsucești trunchiul în timp ce ții o greutate mare în brațe?', opts: ['Crește viteza de lucru', 'Risc major de accidentare a coloanei vertebrale', 'Nu are niciun efect', 'Îți întărește genunchii'], a: 1 },
+      { q: 'Cum trebuie să fie încălțămintea într-un depozit cu paleți și marfă grea?', opts: ['Șlapi', 'Încălțăminte de protecție (cu bombeu rezistent și talpă antiderapantă)', 'Sandale', 'Papuci de casă'], a: 1 },
+      { q: 'Ce trebuie să facă un lucrător dacă observă că echipamentul său de protecție (EIP) s-a rupt?', opts: ['Să continue fără el', 'Să anunțe angajatorul și să solicite înlocuirea', 'Să îl arunce fără să spună nimănui', 'Să îl cumpere obligatoriu singur'], a: 1 },
+      { q: 'La ce folosesc cuvintele „Fierbinte!” sau „În spate!” în bucătăriile de restaurant?', opts: ['Sunt glume', 'Pentru a preveni arsurile și coliziunile între colegi', 'Pentru clienți', 'Nu au niciun rol'], a: 1 },
+      { q: 'Ce pauză scurtă este recomandată pentru ochi și mișcare la munca de birou la calculator?', opts: ['Nicio pauză toată ziua', '5–10 minute la fiecare oră de lucru', 'Doar o dată pe săptămână', '2 ore la fiecare 10 minute'], a: 1 },
+      { q: 'Cum trebuie să fie cablurile electrice pe podeaua unui birou?', opts: ['Întinse liber prin mijlocul trecerii', 'Organizate, fixate și protejate ca să nu provoace împiedicări', 'Acoperite cu hârtie', 'Scufundate în apă'], a: 1 },
+      { q: 'Ce faci dacă un cuțit cade spre podea?', opts: ['Încerci să îl prinzi cu mâna', 'Te dai un pas înapoi și îl lași să cadă', 'Îl oprești cu piciorul', 'Te apleci după el'], a: 1 },
+      { q: 'Cine trebuie să supravegheze respectarea legislației SSM la nivel de stat în Republica Moldova?', opts: ['Inspectoratul de Stat al Muncii', 'Oficiul poștal', 'Biblioteca națională', 'Agenția de turism'], a: 0 }
+    ];
+
+    function getDefaultDB() {
+      return {
+        adminPassword: DEFAULT_ADMIN_PASS,
+        plans: [
+          { id: 'START', name: 'START', seats: 10, price: 'La cerere', desc: 'Ideal pentru companii mici și birouri.' },
+          { id: 'BUSINESS', name: 'BUSINESS', seats: 50, price: 'La cerere', desc: 'Potrivit pentru magazine, cafenele și depozite.' },
+          { id: 'PROFESSIONAL', name: 'PROFESSIONAL', seats: 100, price: 'La cerere', desc: 'Pentru rețele comerciale și logistică.' },
+          { id: 'ENTERPRISE', name: 'ENTERPRISE', seats: 500, price: 'La cerere', desc: 'Soluție completă pentru companii mari.' }
+        ],
+        companies: [{ id: 'c1', name: 'Demo Logistica SRL', idno: '1009999000111', plan: 'BUSINESS', seats: 50 }],
+        codes: [{ code: 'RG-DEMO-2026', company: 'Demo Logistica SRL', type: 'PSI+SSM', status: 'active', createdAt: '2026-12-28' }],
+        requests: [],
+        certificates: [{ certNo: 'RG-2026-0001', name: 'Ion Popescu', company: 'Demo Logistica SRL', domain: 'PSI+SSM', date: '2026-12-28', revoked: false }],
+        progress: {}
+      };
+    }
+
+    function loadDB() {
+      try {
+        var s = localStorage.getItem(STORAGE_KEY);
+        var parsed = s ? JSON.parse(s) : getDefaultDB();
+        if (!parsed.adminPassword) parsed.adminPassword = DEFAULT_ADMIN_PASS;
+        return parsed;
+      } catch (e) {
+        return getDefaultDB();
+      }
+    }
+
+    var db = loadDB();
+    var currentUser = null;
+    var currentPage = 'home';
+    var activeQuizQuestions = [];
+
+    function saveDB() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = a[i]; a[i] = a[j]; a[j] = t;
+      }
+      return a;
+    }
+
+    function findModule(code) {
+      var i;
+      for (i = 0; i < PSI_MODULES.length; i++) if (PSI_MODULES[i].code === code) return PSI_MODULES[i];
+      for (i = 0; i < SSM_MODULES.length; i++) if (SSM_MODULES[i].code === code) return SSM_MODULES[i];
+      return null;
+    }
+
+    function navigate(page) {
+      currentPage = page;
+      updateHeader();
+      var app = document.getElementById('app');
+      if (page === 'home') app.innerHTML = renderHome();
+      else if (page === 'psi') app.innerHTML = renderAcademy('PSI', PSI_MODULES);
+      else if (page === 'ssm') app.innerHTML = renderAcademy('SSM', SSM_MODULES);
+      else if (page === 'plans') app.innerHTML = renderPlans();
+      else if (page === 'verify') app.innerHTML = renderVerify();
+      else if (page === 'request') app.innerHTML = renderRequest();
+      else if (page === 'login') app.innerHTML = renderLogin();
+      else if (page === 'admin') app.innerHTML = renderAdmin();
+      else if (page === 'learner') app.innerHTML = renderLearner();
+      window.scrollTo(0, 0);
+    }
+
+    function updateHeader() {
+      var btn = document.getElementById('authBtn');
+      if (!currentUser) {
+        btn.textContent = 'Autentificare';
+        btn.onclick = function() { navigate('login'); };
+      } else {
+        btn.textContent = currentUser.role === 'super_admin' ? 'Panou /admin' : 'Cabinet Personal';
+        btn.onclick = function() { navigate(currentUser.role === 'super_admin' ? 'admin' : 'learner'); };
+      }
+    }
+
+    function renderHome() {
+      return (
+        '<section class="bg-navy-900 text-white rounded-3xl p-8 md:p-14 shadow-xl mb-10">' +
+          '<div class="max-w-3xl">' +
+            '<span class="inline-block bg-accent-500/20 text-accent-500 border border-accent-500/40 text-xs font-bold px-3 py-1 rounded-full mb-4">REPUBLICA MOLDOVA • PSI & SSM</span>' +
+            '<h1 class="text-3xl md:text-5xl font-extrabold leading-tight mb-4">Academia Online <span class="text-accent-500">RiskGuard</span></h1>' +
+            '<p class="text-slate-300 text-lg mb-8">Platformă pentru studierea lecțiilor detaliate PSI și SSM, susținerea testelor de minim 20 de întrebări și emiterea documentelor de confirmare, conform legislației Republicii Moldova.</p>' +
+            '<div class="flex flex-wrap gap-3">' +
+              '<button type="button" onclick="navigate(\'psi\')" class="bg-accent-500 hover:bg-accent-600 text-white font-bold px-6 py-3 rounded-xl transition">Studiază Academia PSI</button>' +
+              '<button type="button" onclick="navigate(\'ssm\')" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3 rounded-xl transition">Studiază Academia SSM</button>' +
+              '<button type="button" onclick="navigate(\'request\')" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3 rounded-xl transition">Solicită Ofertă & Acces</button>' +
+            '</div>' +
+          '</div>' +
+        '</section>' +
+        '<section class="grid md:grid-cols-3 gap-6">' +
+          '<div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm"><div class="text-accent-500 font-black text-2xl mb-1">15 Module PSI</div><p class="text-sm text-slate-600">Lecții extinse și teste de 20 de întrebări conform Legii nr. 267/1994.</p></div>' +
+          '<div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm"><div class="text-accent-500 font-black text-2xl mb-1">15 Module SSM</div><p class="text-sm text-slate-600">Lecții extinse și teste de 20 de întrebări conform Legii nr. 186/2008.</p></div>' +
+          '<div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm"><div class="text-accent-500 font-black text-2xl mb-1">Certificate PDF</div><p class="text-sm text-slate-600">Emitere automată după promovarea testului (prag 80% = min. 16/20).</p></div>' +
+        '</section>'
+      );
+    }
+
+    function renderAcademy(domain, modules) {
+      var doneCount = 0;
+      for (var i = 0; i < modules.length; i++) {
+        if (db.progress[modules[i].code] && db.progress[modules[i].code].passed) doneCount++;
+      }
+      var cards = modules.map(function(m) {
+        var p = db.progress[m.code];
+        var badge = p && p.passed
+          ? '<span class="text-xs font-bold text-emerald-600">Promovat (' + p.score + '%)</span>'
+          : (p ? '<span class="text-xs font-bold text-red-500">Nepromovat (' + p.score + '%)</span>' : '<span class="text-xs text-slate-400">Neparcurs</span>');
+        return (
+          '<div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">' +
+            '<div>' +
+              '<div class="flex justify-between items-center mb-2">' +
+                '<span class="text-xs font-bold px-2.5 py-1 rounded bg-navy-900 text-white">' + m.code + '</span>' + badge +
+              '</div>' +
+              '<h3 class="font-bold text-navy-900 mb-2">' + m.title + '</h3>' +
+              '<p class="text-xs text-slate-500 mb-4">Bază legală: ' + m.law + ' • ' + m.date + '</p>' +
+            '</div>' +
+            '<div class="flex gap-2">' +
+              '<button type="button" onclick="openLesson(\'' + m.code + '\')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-navy-900 text-sm font-semibold py-2 rounded-lg">Lecție</button>' +
+              '<button type="button" onclick="openQuiz(\'' + m.code + '\')" class="flex-1 bg-accent-500 hover:bg-accent-600 text-white text-sm font-semibold py-2 rounded-lg">Test (20 întrebări)</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      return (
+        '<div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">' +
+          '<div><h1 class="text-3xl font-extrabold text-navy-900">Academia ' + domain + '</h1><p class="text-slate-600">Apasă <strong>Lecție</strong> pentru a studia și <strong>Test (20 întrebări)</strong> pentru evaluare (prag 80% — minim 16/20).</p></div>' +
+          '<div class="bg-white px-4 py-2 rounded-xl border text-sm">Progres: <strong class="text-accent-500">' + doneCount + ' / ' + modules.length + '</strong> promovate</div>' +
+        '</div>' +
+        '<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">' + cards + '</div>'
+      );
+    }
+
+    function renderPlans() {
+      var cards = db.plans.map(function(p) {
+        return (
+          '<div class="bg-white rounded-2xl border p-6 shadow-sm flex flex-col justify-between">' +
+            '<div><div class="text-xs font-bold text-accent-500 mb-1">' + p.seats + ' ANGAJAȚI</div><h2 class="text-2xl font-black mb-2">' + p.name + '</h2><div class="text-xl font-bold mb-3">' + p.price + '</div><p class="text-sm text-slate-600 mb-6">' + p.desc + '</p></div>' +
+            '<button type="button" onclick="navigate(\'request\')" class="w-full bg-navy-900 text-white font-semibold py-2.5 rounded-xl">Solicită pachetul</button>' +
+          '</div>'
+        );
+      }).join('');
+      return '<h1 class="text-3xl font-extrabold mb-2">Abonamente pentru Companii</h1><p class="text-slate-600 mb-8">Toate pachetele includ PSI, SSM sau PSI + SSM.</p><div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">' + cards + '</div>';
+    }
+
+    function renderRequest() {
+      return (
+        '<div class="max-w-2xl mx-auto bg-white rounded-2xl border p-8 shadow-sm">' +
+          '<h1 class="text-2xl font-extrabold mb-1">Solicită ofertă și acces</h1>' +
+          '<p class="text-sm text-slate-500 mb-6">Datele se salvează în panoul <strong>/admin</strong>.</p>' +
+          '<form onsubmit="handleRequestSubmit(event)" class="grid md:grid-cols-2 gap-4">' +
+            '<input required name="company" placeholder="Denumire companie *" class="border rounded-lg px-3 py-2 text-sm" />' +
+            '<input name="idno" placeholder="IDNO (opțional)" class="border rounded-lg px-3 py-2 text-sm" />' +
+            '<input required name="contact" placeholder="Persoană de contact *" class="border rounded-lg px-3 py-2 text-sm" />' +
+            '<input required name="phone" placeholder="Telefon *" class="border rounded-lg px-3 py-2 text-sm" />' +
+            '<input required type="email" name="email" placeholder="E-mail *" class="border rounded-lg px-3 py-2 text-sm" />' +
+            '<input type="number" name="employees" placeholder="Număr angajați" class="border rounded-lg px-3 py-2 text-sm" />' +
+            '<select name="type" class="border rounded-lg px-3 py-2 text-sm"><option value="PSI+SSM">PSI + SSM</option><option value="PSI">Doar PSI</option><option value="SSM">Doar SSM</option></select>' +
+            '<select name="plan" class="border rounded-lg px-3 py-2 text-sm"><option value="START">START (10)</option><option value="BUSINESS">BUSINESS (50)</option><option value="PROFESSIONAL">PROFESSIONAL (100)</option><option value="ENTERPRISE">ENTERPRISE (500)</option></select>' +
+            '<textarea name="message" placeholder="Mesaj" class="md:col-span-2 border rounded-lg px-3 py-2 text-sm h-24"></textarea>' +
+            '<button type="submit" class="md:col-span-2 bg-accent-500 text-white font-bold py-3 rounded-xl">Trimite solicitarea</button>' +
+          '</form>' +
+        '</div>'
+      );
+    }
+
+    function renderVerify() {
+      return (
+        '<div class="max-w-xl mx-auto bg-white rounded-2xl border p-8 shadow-sm text-center">' +
+          '<h1 class="text-2xl font-extrabold mb-2">Verificare Publică Certificat</h1>' +
+          '<p class="text-sm text-slate-500 mb-6">Introdu numărul unic (ex: <code>RG-2026-0001</code>).</p>' +
+          '<div class="flex gap-2 mb-6"><input id="verifyInput" placeholder="RG-2026-0001" class="flex-1 border rounded-lg px-3 py-2 text-sm uppercase" /><button type="button" onclick="checkCert()" class="bg-navy-900 text-white font-semibold px-5 py-2 rounded-lg">Verifică</button></div>' +
+          '<div id="verifyResult"></div>' +
+        '</div>'
+      );
+    }
+
+    function renderLogin() {
+      return (
+        '<div class="max-w-md mx-auto bg-white rounded-2xl border p-8 shadow-sm">' +
+          '<h1 class="text-2xl font-extrabold mb-1">Autentificare</h1>' +
+          '<p class="text-sm text-slate-500 mb-6">Alege modul de intrare în platformă.</p>' +
+          '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 mb-5">' +
+            '<label class="block text-xs font-bold text-navy-900 uppercase mb-2">Administrator Principal (/admin)</label>' +
+            '<form onsubmit="adminLogin(event)" class="space-y-3">' +
+              '<input id="adminPassInput" type="password" required placeholder="Introdu parola de administrator" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900" />' +
+              '<div id="adminLoginError" class="text-xs text-red-600 font-semibold hidden">Parolă incorectă. Încearcă din nou.</div>' +
+              '<button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-bold py-2.5 rounded-xl transition">Intră ca Administrator Principal (/admin)</button>' +
+            '</form>' +
+          '</div>' +
+          '<button type="button" onclick="demoLogin(\'learner\')" class="w-full bg-accent-500 hover:bg-accent-600 text-white font-bold py-3 rounded-xl mb-5 transition">Intră ca Beneficiar (Cursant)</button>' +
+          '<div class="border-t pt-5"><p class="text-xs font-semibold text-slate-500 uppercase mb-2">Ai un cod de acces?</p>' +
+            '<div class="flex gap-2"><input id="accessCodeInput" placeholder="RG-DEMO-2026" class="flex-1 border rounded-lg px-3 py-2 text-sm uppercase" /><button type="button" onclick="redeemCode()" class="bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-lg">Activează</button></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderLearner() {
+      if (!currentUser) { return renderLogin(); }
+      var passedCount = 0;
+      for (var k in db.progress) { if (db.progress[k].passed) passedCount++; }
+      var certsHtml = db.certificates.map(function(c) {
+        return '<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center p-4 rounded-xl bg-slate-50 border gap-2">' +
+          '<div><div class="font-bold">' + c.certNo + ' — ' + c.domain + '</div><div class="text-xs text-slate-500">' + c.name + ' • ' + c.date + '</div></div>' +
+          '<button type="button" onclick="printCertificate(\'' + c.certNo + '\')" class="bg-navy-900 text-white text-xs font-semibold px-4 py-2 rounded-lg">Printează / PDF</button></div>';
+      }).join('');
+      return (
+        '<div class="flex justify-between items-center mb-6"><div><h1 class="text-3xl font-extrabold">Cabinet Personal</h1><p class="text-slate-600">Bun venit, <strong>' + currentUser.name + '</strong></p></div><button type="button" onclick="logout()" class="text-sm text-red-600 font-semibold">Deconectare</button></div>' +
+        '<div class="grid md:grid-cols-3 gap-4 mb-8">' +
+          '<div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-slate-500 font-bold">MODULE PROMOVATE</div><div class="text-3xl font-black text-accent-500">' + passedCount + '</div></div>' +
+          '<div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-slate-500 font-bold">CERTIFICATE</div><div class="text-3xl font-black">' + db.certificates.length + '</div></div>' +
+          '<div class="bg-white p-5 rounded-2xl border flex items-center justify-center gap-2"><button type="button" onclick="navigate(\'psi\')" class="bg-navy-900 text-white px-4 py-2 rounded-lg text-sm font-semibold">Cursuri PSI</button><button type="button" onclick="navigate(\'ssm\')" class="bg-accent-500 text-white px-4 py-2 rounded-lg text-sm font-semibold">Cursuri SSM</button></div>' +
+        '</div>' +
+        '<div class="bg-white rounded-2xl border p-6"><h2 class="font-bold text-lg mb-4">Certificatele tale</h2><div class="space-y-3">' + certsHtml + '</div></div>'
+      );
+    }
+
+    function renderAdmin() {
+      if (!currentUser || currentUser.role !== 'super_admin') { return renderLogin(); }
+      var activeCodes = db.codes.filter(function(c) { return c.status === 'active'; }).length;
+      var usedCodes = db.codes.filter(function(c) { return c.status === 'used'; }).length;
+      var rows = db.codes.map(function(c, idx) {
+        var color = c.status === 'active' ? 'bg-emerald-100 text-emerald-700' : (c.status === 'used' ? 'bg-blue-100 text-blue-700' : 'bg-red-100 text-red-700');
+        var act = c.status === 'active' ? '<button type="button" onclick="revokeCode(' + idx + ')" class="text-xs text-red-600 hover:underline">Revocă</button>' : '-';
+        return '<tr class="border-b"><td class="py-2 font-mono font-bold">' + c.code + '</td><td>' + c.company + '</td><td>' + c.type + '</td><td><span class="px-2 py-0.5 rounded text-xs font-bold ' + color + '">' + c.status + '</span></td><td>' + act + '</td></tr>';
+      }).join('');
+      var reqs = db.requests.length === 0 ? '<p class="text-sm text-slate-500">Nicio solicitare nouă momentan.</p>' : db.requests.map(function(r) {
+        return '<div class="p-3 rounded-xl bg-slate-50 border text-sm"><strong>' + r.company + '</strong> (' + r.type + ' / ' + r.plan + ') — ' + r.contact + ', ' + r.phone + ', ' + r.email + '</div>';
+      }).join('');
+
+      return (
+        '<div class="flex justify-between items-center mb-6"><div><h1 class="text-3xl font-extrabold">Panou Administrator <span class="text-accent-500">/admin</span></h1></div><button type="button" onclick="logout()" class="text-sm text-red-600 font-semibold">Deconectare</button></div>' +
+        '<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">' +
+          '<div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-slate-500 font-bold">COMPANII</div><div class="text-2xl font-black">' + db.companies.length + '</div></div>' +
+          '<div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-slate-500 font-bold">CODURI ACTIVE</div><div class="text-2xl font-black text-accent-500">' + activeCodes + '</div></div>' +
+          '<div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-slate-500 font-bold">CODURI UTILIZATE</div><div class="text-2xl font-black text-emerald-600">' + usedCodes + '</div></div>' +
+          '<div class="bg-white p-5 rounded-2xl border"><div class="text-xs text-slate-500 font-bold">SOLICITĂRI NOI</div><div class="text-2xl font-black">' + db.requests.length + '</div></div>' +
+        '</div>' +
+        '<div class="bg-white rounded-2xl border p-6 mb-8"><h2 class="font-bold text-lg mb-4">Generare Coduri Individuale</h2>' +
+          '<div class="flex flex-wrap gap-3 mb-4">' +
+            '<input id="genCompany" value="Demo Logistica SRL" class="border rounded-lg px-3 py-2 text-sm" />' +
+            '<select id="genType" class="border rounded-lg px-3 py-2 text-sm"><option value="PSI+SSM">PSI + SSM</option><option value="PSI">Doar PSI</option><option value="SSM">Doar SSM</option></select>' +
+            '<input id="genQty" type="number" min="1" max="50" value="1" class="border rounded-lg px-3 py-2 text-sm w-24" />' +
+            '<button type="button" onclick="generateCodes()" class="bg-accent-500 text-white font-semibold px-5 py-2 rounded-lg text-sm">Generează</button>' +
+            '<button type="button" onclick="exportCodesCSV()" class="bg-navy-900 text-white font-semibold px-4 py-2 rounded-lg text-sm">Export CSV</button>' +
+          '</div>' +
+          '<div class="overflow-x-auto"><table class="w-full text-sm text-left border-collapse"><thead><tr class="border-b text-slate-500"><th class="py-2">Cod</th><th>Companie</th><th>Tip</th><th>Statut</th><th>Acțiune</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '</div>' +
+        '<div class="bg-white rounded-2xl border p-6 mb-8"><h2 class="font-bold text-lg mb-4">Solicitări Comerciale (' + db.requests.length + ')</h2><div class="space-y-2">' + reqs + '</div></div>' +
+        '<div class="bg-white rounded-2xl border p-6"><h2 class="font-bold text-lg mb-2">Schimbă Parola de Administrator</h2>' +
+          '<form onsubmit="changeAdminPassword(event)" class="flex flex-wrap gap-3">' +
+            '<input id="newAdminPass" type="password" required minlength="4" placeholder="Parolă nouă" class="border rounded-lg px-3 py-2 text-sm" />' +
+            '<button type="submit" class="bg-navy-900 text-white font-semibold px-5 py-2 rounded-lg text-sm">Salvează parola</button>' +
+          '</form>' +
+        '</div>'
+      );
+    }
+
+    function openLesson(code) {
+      var m = findModule(code);
+      if (!m) return;
+      document.getElementById('modalContent').innerHTML =
+        '<span class="text-xs font-bold bg-navy-900 text-white px-2.5 py-1 rounded">' + m.code + '</span>' +
+        '<h2 class="text-2xl font-extrabold mt-2 mb-2">' + m.title + '</h2>' +
+        '<p class="text-xs text-accent-500 font-semibold mb-4">Temei legal: ' + m.law + ' • Data verificării: ' + m.date + '</p>' +
+        '<div class="space-y-3 text-sm text-slate-700 leading-relaxed">' +
+          '<p><strong>Obiectivele instruirii:</strong> ' + m.objectives + '</p>' +
+          '<p><strong>Explicație teoretică detaliată:</strong> ' + m.theory + '</p>' +
+          '<p><strong>Obligațiile angajatorului:</strong> ' + m.employer + '</p>' +
+          '<p><strong>Obligațiile angajatului:</strong> ' + m.employee + '</p>' +
+          '<p><strong>Exemplu practic:</strong> ' + m.practice + '</p>' +
+          '<p><strong>Greșeli frecvente de evitat:</strong> ' + m.mistakes + '</p>' +
+          '<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs">Notă: Instruirea online nu substituie automat instruirea practică, la locul de muncă sau verificarea cunoștințelor impuse de legislația aplicabilă.</div>' +
+        '</div>' +
+        '<button type="button" onclick="openQuiz(\'' + m.code + '\')" class="mt-6 w-full bg-accent-500 hover:bg-accent-600 text-white font-bold py-3 rounded-xl">Treci la testul modulului (20 întrebări)</button>';
+      openModal();
+    }
+
+    function openQuiz(code) {
+      var m = findModule(code);
+      if (!m) return;
+      var bank = code.indexOf('PSI') === 0 ? PSI_QUIZ_BANK : SSM_QUIZ_BANK;
+      activeQuizQuestions = shuffle(bank).slice(0, 20);
+
+      var qHtml = activeQuizQuestions.map(function(item, i) {
+        var opts = item.opts.map(function(opt, j) {
+          return '<label class="flex items-center gap-2 text-sm mb-1.5 cursor-pointer"><input type="radio" name="q' + i + '" value="' + j + '" required /> <span>' + opt + '</span></label>';
+        }).join('');
+        return '<div class="p-4 bg-slate-50 rounded-xl border"><div class="font-semibold text-sm mb-2">' + (i + 1) + '. ' + item.q + '</div>' + opts + '</div>';
+      }).join('');
+
+      document.getElementById('modalContent').innerHTML =
+        '<h2 class="text-xl font-extrabold mb-1">Test de verificare: ' + m.code + ' (20 întrebări)</h2>' +
+        '<p class="text-sm text-slate-500 mb-4">' + m.title + ' — Prag promovare: 80% (minim 16 răspunsuri corecte din 20).</p>' +
+        '<form onsubmit="submitQuiz(event, \'' + m.code + '\')" class="space-y-3">' + qHtml +
+          '<button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-bold py-3 rounded-xl mt-2">Finalizează și calculează scorul</button>' +
+        '</form>';
+      openModal();
+    }
+
+    function submitQuiz(e, code) {
+      e.preventDefault();
+      var fd = new FormData(e.target);
+      var correct = 0;
+      var total = activeQuizQuestions.length;
+      for (var i = 0; i < total; i++) {
+        if (parseInt(fd.get('q' + i), 10) === activeQuizQuestions[i].a) correct++;
+      }
+      var score = Math.round((correct / total) * 100);
+      var passed = score >= 80;
+      db.progress[code] = { score: score, passed: passed };
+      saveDB();
+
+      var extra = '';
+      if (passed) {
+        var certNo = 'RG-2026-' + Math.floor(1000 + Math.random() * 9000);
+        var holder = currentUser ? currentUser.name : 'Cursant RiskGuard';
+        var comp = currentUser && currentUser.company ? currentUser.company : 'Individual';
+        db.certificates.unshift({ certNo: certNo, name: holder, company: comp, domain: code, date: new Date().toISOString().slice(0, 10), revoked: false });
+        saveDB();
+        extra = '<p class="text-xs text-slate-500 mb-4">S-a emis certificatul: <strong>' + certNo + '</strong></p>' +
+          '<button type="button" onclick="printCertificate(\'' + certNo + '\')" class="mr-2 bg-accent-500 text-white font-semibold px-5 py-2.5 rounded-xl">Deschide Certificat PDF</button>';
+      }
+
+      document.getElementById('modalContent').innerHTML =
+        '<div class="text-center py-6">' +
+          '<div class="text-5xl font-black ' + (passed ? 'text-emerald-600' : 'text-red-600') + ' mb-2">' + score + '%</div>' +
+          '<h3 class="text-xl font-bold mb-2">' + (passed ? 'Felicitări! Ai promovat modulul!' : 'Scor insuficient. Mai încearcă.') + '</h3>' +
+          '<p class="text-sm text-slate-600 mb-4">Ai răspuns corect la ' + correct + ' din ' + total + ' întrebări.</p>' +
+          extra +
+          '<button type="button" onclick="closeModal(); navigate(\'' + currentPage + '\')" class="bg-navy-900 text-white font-semibold px-6 py-2.5 rounded-xl">Înapoi la cursuri</button>' +
+        '</div>';
+    }
+
+    function adminLogin(e) {
+      e.preventDefault();
+      var pass = document.getElementById('adminPassInput').value;
+      var errEl = document.getElementById('adminLoginError');
+      if (pass === db.adminPassword) {
+        currentUser = { role: 'super_admin', name: 'Administrator Principal', email: 'rottudor@gmail.com' };
+        navigate('admin');
+      } else {
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function changeAdminPassword(e) {
+      e.preventDefault();
+      var np = document.getElementById('newAdminPass').value.trim();
+      if (np.length < 4) { alert('Parola trebuie să aibă cel puțin 4 caractere.'); return; }
+      db.adminPassword = np;
+      saveDB();
+      document.getElementById('newAdminPass').value = '';
+      alert('Parola de administrator a fost actualizată!');
+    }
+
+    function demoLogin(role) {
+      currentUser = { role: 'learner', name: 'Ion Popescu', company: 'Demo Logistica SRL' };
+      navigate('learner');
+    }
+
+    function logout() { currentUser = null; navigate('home'); }
+
+    function redeemCode() {
+      var val = document.getElementById('accessCodeInput').value.trim().toUpperCase();
+      var found = db.codes.find(function(c) { return c.code === val; });
+      if (!found) { alert('Cod invalid.'); return; }
+      if (found.status !== 'active') { alert('Acest cod a fost deja folosit sau revocat.'); return; }
+      found.status = 'used';
+      saveDB();
+      currentUser = { role: 'learner', name: 'Cursant Activat', company: found.company };
+      alert('Cod activat! Acces acordat la ' + found.type);
+      navigate('learner');
+    }
+
+    function generateCodes() {
+      var company = document.getElementById('genCompany').value.trim() || 'Companie';
+      var type = document.getElementById('genType').value;
+      var qty = Math.min(50, Math.max(1, parseInt(document.getElementById('genQty').value, 10) || 1));
+      for (var i = 0; i < qty; i++) {
+        var rand = Math.random().toString(36).substring(2, 8).toUpperCase();
+        db.codes.unshift({ code: 'RG-' + rand, company: company, type: type, status: 'active', createdAt: new Date().toISOString().slice(0, 10) });
+      }
+      saveDB();
+      navigate('admin');
+    }
+
+    function revokeCode(idx) { db.codes[idx].status = 'revoked'; saveDB(); navigate('admin'); }
+
+    function exportCodesCSV() {
+      var rows = [['Cod', 'Companie', 'Tip', 'Statut', 'Data']].concat(db.codes.map(function(c) { return [c.code, c.company, c.type, c.status, c.createdAt]; }));
+      var csv = rows.map(function(r) { return r.join(','); }).join('\n');
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'coduri-riskguard.csv';
+      a.click();
+    }
+
+    function handleRequestSubmit(e) {
+      e.preventDefault();
+      var fd = new FormData(e.target);
+      var req = {};
+      fd.forEach(function(v, k) { req[k] = v; });
+      db.requests.unshift(req);
+      saveDB();
+      alert('Solicitarea a fost salvată! O vezi în panoul /admin.');
+      navigate('home');
+    }
+
+    function checkCert() {
+      var val = document.getElementById('verifyInput').value.trim().toUpperCase();
+      var c = db.certificates.find(function(x) { return x.certNo === val; });
+      var el = document.getElementById('verifyResult');
+      if (!c) el.innerHTML = '<div class="p-4 rounded-xl bg-red-50 text-red-700 font-semibold">Certificatul nu a fost găsit.</div>';
+      else if (c.revoked) el.innerHTML = '<div class="p-4 rounded-xl bg-red-50 text-red-700 font-semibold">Certificat REVOCAT (' + c.certNo + ').</div>';
+      else el.innerHTML = '<div class="p-4 rounded-xl bg-emerald-50 text-emerald-800 text-left"><strong>VALID:</strong> ' + c.certNo + '<br/>Beneficiar: ' + c.name + '<br/>Companie: ' + c.company + '<br/>Modul: ' + c.domain + ' (' + c.date + ')</div>';
+    }
+
+    function printCertificate(certNo) {
+      var c = db.certificates.find(function(x) { return x.certNo === certNo; });
+      if (!c) return;
+      document.getElementById('modalContent').innerHTML =
+        '<div class="border-4 border-navy-900 p-8 rounded-xl text-center">' +
+          '<div class="text-accent-500 font-black tracking-widest text-sm mb-2">RISKGUARD SOLUTIONS SRL</div>' +
+          '<h2 class="text-2xl font-extrabold text-navy-900 mb-4">DOCUMENT DE CONFIRMARE A FINALIZĂRII INSTRUIRII ONLINE</h2>' +
+          '<p class="text-slate-600 mb-2">Se confirmă că</p>' +
+          '<div class="text-3xl font-black text-navy-900 mb-2">' + c.name + '</div>' +
+          '<p class="text-sm text-slate-600 mb-4">Compania: <strong>' + c.company + '</strong> • Modul/Domeniu: <strong>' + c.domain + '</strong></p>' +
+          '<p class="text-sm mb-6">Număr unic: <strong class="font-mono">' + c.certNo + '</strong> • Data: <strong>' + c.date + '</strong></p>' +
+          '<p class="text-[11px] text-slate-400 border-t pt-4">Document emis în scopul evidenței interne a instruirii. Nu substituie automat instruirile practice, instruirea la locul de muncă sau alte forme de instruire și verificare impuse de legislația aplicabilă.</p>' +
+          '<button type="button" onclick="window.print()" class="mt-6 bg-navy-900 text-white font-semibold px-6 py-2 rounded-lg no-print">Printează / Salvează PDF</button>' +
+        '</div>';
+      openModal();
+    }
+
+    function openModal() { var m = document.getElementById('modal'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeModal() { var m = document.getElementById('modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    navigate('home');
+  </script>
+</body>
+</html>
